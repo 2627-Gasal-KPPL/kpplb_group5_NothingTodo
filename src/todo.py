@@ -5,7 +5,9 @@ Run it with: python src/todo.py
 
 PROMPT = "> "
 EMPTY_DESCRIPTION_MESSAGE = "Description cannot be empty"
-UNKNOWN_COMMAND_MESSAGE = "Unknown command. Commands: add, list, edit, delete, exit"
+UNKNOWN_COMMAND_MESSAGE = (
+    "Unknown command. Commands: add, list, edit, delete, exit"
+)
 
 
 def load_tasks() -> list[dict]:
