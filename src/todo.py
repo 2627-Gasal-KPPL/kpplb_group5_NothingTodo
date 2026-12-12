@@ -4,6 +4,7 @@ Run it with: python src/todo.py
 """
 
 PROMPT = "> "
+EMPTY_DESCRIPTION_MESSAGE = "Description cannot be empty"
 UNKNOWN_COMMAND_MESSAGE = "Unknown command. Commands: add, list, edit, delete, exit"
 
 
@@ -13,6 +14,26 @@ def load_tasks() -> list[dict]:
     return []
 
 
+def save_tasks(tasks: list[dict]) -> bool:
+    """Save the tasks. Return True if they were saved."""
+    # Temporary until #11 adds writing to tasks.json.
+    return True
+
+
+def add_task(tasks: list[dict], text: str) -> None:
+    """Add a task with the given description, then save the list."""
+    description = text.strip()
+    if not description:
+        print(EMPTY_DESCRIPTION_MESSAGE)
+        return
+
+    tasks.append({"description": description})
+    if not save_tasks(tasks):
+        tasks.pop()
+        return
+    print(f"Task {len(tasks)} added: {description}")
+
+
 def run_command(tasks: list[dict], line: str) -> bool:
     """Run one input line. Return False when the user wants to exit."""
     words = line.split(maxsplit=1)
@@ -20,10 +41,14 @@ def run_command(tasks: list[dict], line: str) -> bool:
         return True
 
     command = words[0].lower()
+    text = words[1] if len(words) > 1 else ""
     if command == "exit":
         return False
 
-    print(UNKNOWN_COMMAND_MESSAGE)
+    if command == "add":
+        add_task(tasks, text)
+    else:
+        print(UNKNOWN_COMMAND_MESSAGE)
     return True
 
 
