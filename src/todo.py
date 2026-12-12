@@ -34,6 +34,16 @@ def add_task(tasks: list[dict], text: str) -> None:
     print(f"Task {len(tasks)} added: {description}")
 
 
+def show_tasks(tasks: list[dict]) -> None:
+    """Print every task with its number, starting from 1."""
+    if not tasks:
+        print("No tasks yet")
+        return
+
+    for number, task in enumerate(tasks, start=1):
+        print(f"{number}. {task['description']}")
+
+
 def run_command(tasks: list[dict], line: str) -> bool:
     """Run one input line. Return False when the user wants to exit."""
     words = line.split(maxsplit=1)
@@ -47,6 +57,8 @@ def run_command(tasks: list[dict], line: str) -> bool:
 
     if command == "add":
         add_task(tasks, text)
+    elif command == "list":
+        show_tasks(tasks)
     else:
         print(UNKNOWN_COMMAND_MESSAGE)
     return True
