@@ -4,14 +4,18 @@ Run it with: python src/todo.py
 """
 
 import json
+from pathlib import Path
 
 PROMPT = "> "
-TASKS_FILE = "tasks.json"
+BASE_DIR = Path(__file__).resolve().parent
+TASKS_FILE = BASE_DIR / "tasks.json"
+BACKUP_FILE = BASE_DIR / "tasks.json.bak"
 EMPTY_DESCRIPTION_MESSAGE = "Description cannot be empty"
 INVALID_NUMBER_MESSAGE = "Please enter a valid task number"
 TASK_NOT_FOUND_MESSAGE = "Task not found"
 CORRUPTED_FILE_MESSAGE = (
-    "Warning: Could not read tasks.json, starting with an empty list"
+    "Warning: Could not read tasks.json. "
+    "It was renamed to tasks.json.bak. Starting with an empty list"
 )
 SAVE_ERROR_MESSAGE = "Error: Could not save tasks to file"
 UNKNOWN_COMMAND_MESSAGE = (
@@ -19,19 +23,28 @@ UNKNOWN_COMMAND_MESSAGE = (
 )
 
 
+def _handle_corrupted_file() -> None:
+    """Rename a corrupted tasks.json to tasks.json.bak and warn the user."""
+    try:
+        TASKS_FILE.replace(BACKUP_FILE)
+    except OSError:
+        pass
+    print(CORRUPTED_FILE_MESSAGE)
+
+
 def load_tasks() -> list[dict]:
-    """Return the saved tasks from tasks.json."""
+    """Return the saved tasks from src/tasks.json."""
     try:
         with open(TASKS_FILE, "r", encoding="utf-8") as file:
             data = json.load(file)
     except FileNotFoundError:
         return []
     except (OSError, json.JSONDecodeError):
-        print(CORRUPTED_FILE_MESSAGE)
+        _handle_corrupted_file()
         return []
 
     if not isinstance(data, list):
-        print(CORRUPTED_FILE_MESSAGE)
+        _handle_corrupted_file()
         return []
 
     tasks: list[dict] = []
@@ -41,14 +54,14 @@ def load_tasks() -> list[dict]:
             or not isinstance(item.get("description"), str)
             or not item["description"].strip()
         ):
-            print(CORRUPTED_FILE_MESSAGE)
+            _handle_corrupted_file()
             return []
         tasks.append({"description": item["description"].strip()})
     return tasks
 
 
 def save_tasks(tasks: list[dict]) -> bool:
-    """Save the tasks to tasks.json. Return True if they were saved."""
+    """Save the tasks to src/tasks.json. Return True if they were saved."""
     try:
         with open(TASKS_FILE, "w", encoding="utf-8") as file:
             json.dump(tasks, file, indent=2, ensure_ascii=False)
