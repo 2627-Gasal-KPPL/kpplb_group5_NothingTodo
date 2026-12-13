@@ -16,7 +16,7 @@ A simple to-do list CLI app that runs in the terminal. Built for students who wa
 
 1. Clone this repository and open a terminal in the project root folder:
    ```bash
-   git clone [https://github.com/2627-Gasal-KPPL/kpplb_group5_NothingTodo.git](https://github.com/2627-Gasal-KPPL/kpplb_group5_NothingTodo.git)
+   git clone https://github.com/2627-Gasal-KPPL/kpplb_group5_NothingTodo.git
    cd kpplb_group5_NothingTodo
    ```
 2. Run the application:
