@@ -34,3 +34,19 @@ We choose the inputs in two ways:
 * The tests in one table are run in order, in one session of the app.
 
 ## Test Cases (Run 1)
+
+### Edit a Task (R3), tested by Nicholaus
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T1 | R3 | `edit 1 Buy bread` | First number | `Task 1 updated: Buy bread` | `Task 1 updated: Buy bread` | Pass |
+| T2 | R3 | `edit 3 Read novel` | Last number | `Task 3 updated: Read novel` | `Task 3 updated: Read novel` | Pass |
+| T3 | R3, N2 | `edit 0 X` | One below the first number | `Task not found` | `Task not found` | Pass |
+| T4 | R3, N2 | `edit 4 X` | One after the last number | `Task not found` | `Task not found` | Pass |
+| T5 | R3, N2 | `edit -1 X` | Negative number | `Task not found` | `Task not found` | Pass |
+| T6 | R3, N2 | `edit abc X` | Not a number | `Please enter a valid task number` | `Please enter a valid task number` | Pass |
+| T7 | R3, N2 | `edit` | No number | `Please enter a valid task number` | `Please enter a valid task number` | Pass |
+| T8 | R3, N2 | `edit 1` | No description | `Description cannot be empty` | `Description cannot be empty` | Pass |
+| T9 | R3, N2 | `edit 1` followed by spaces | Description with only spaces | `Description cannot be empty` | `Description cannot be empty` | Pass |
+| T10 | R3, N2 | `edit 99` | Number is checked before the description | `Task not found` | `Task not found` | Pass |
+| T11 | R3 | `list` | Wrong input changed nothing | `1. Buy bread`, `2. Finish homework`, `3. Read novel` | `1. Buy bread`, `2. Finish homework`, `3. Read novel` | Pass |
