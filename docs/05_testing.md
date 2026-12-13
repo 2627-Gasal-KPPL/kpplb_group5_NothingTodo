@@ -50,3 +50,22 @@ We choose the inputs in two ways:
 | T9 | R3, N2 | `edit 1` followed by spaces | Description with only spaces | `Description cannot be empty` | `Description cannot be empty` | Pass |
 | T10 | R3, N2 | `edit 99` | Number is checked before the description | `Task not found` | `Task not found` | Pass |
 | T11 | R3 | `list` | Wrong input changed nothing | `1. Buy bread`, `2. Finish homework`, `3. Read novel` | `1. Buy bread`, `2. Finish homework`, `3. Read novel` | Pass |
+
+### Delete a Task (R4), tested by Nicholaus
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T12 | R4, N2 | `delete 0` | One below the first number | `Task not found` | `Task not found` | Pass |
+| T13 | R4, N2 | `delete 4` | One after the last number | `Task not found` | `Task not found` | Pass |
+| T14 | R4, N2 | `delete 99999999999999999999` | Very large number | `Task not found` | `Task not found` | Pass |
+| T15 | R4, N2 | `delete abc` | Not a number | `Please enter a valid task number` | `Please enter a valid task number` | Pass |
+| T16 | R4, N2 | `delete` | No number | `Please enter a valid task number` | `Please enter a valid task number` | Pass |
+| T17 | R4, N2 | `delete 1 abc` | Extra text after the number | `Please enter a valid task number` | `Please enter a valid task number` | Pass |
+| T18 | R4, N2 | `delete 2.5` | Not a whole number | `Please enter a valid task number` | `Please enter a valid task number` | Pass |
+| T19 | R4 | `delete 3` | Last number | `Task 3 deleted: Read book` | `Task 3 deleted: Read book` | Pass |
+| T20 | R4 | `list` | Wrong input deleted nothing | `1. Buy milk`, `2. Finish homework` | `1. Buy milk`, `2. Finish homework` | Pass |
+| T21 | R4 | `delete 1` | First number | `Task 1 deleted: Buy milk` | `Task 1 deleted: Buy milk` | Pass |
+| T22 | R4 | `list` | Tasks after a deleted task move up by one | `1. Finish homework` | `1. Finish homework` | Pass |
+| T23 | R4 | `delete 1` | Delete the only task | `Task 1 deleted: Finish homework` | `Task 1 deleted: Finish homework` | Pass |
+| T24 | R4 | `list` | The list is now empty | `No tasks yet` | `No tasks yet` | Pass |
+| T25 | R4, N2 | `delete 1` | Delete from an empty list | `Task not found` | `Task not found` | Pass |
