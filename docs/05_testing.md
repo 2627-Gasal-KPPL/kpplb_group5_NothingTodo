@@ -93,3 +93,12 @@ These tests do not use the three starting tasks. The "Before" column says what
 
 The corrupted file warning is:
 `Warning: Could not read tasks.json. It was renamed to tasks.json.bak. Starting with an empty list`
+
+### Python Version and Packages (N1), tested by Nicholaus
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T38 | N1 | New clone of the repository, no `pip install`, then `python src/todo.py`, `add Buy milk`, `list`, `exit` | Runs with only the standard library | The app starts and every command works | Works on Python 3.12.10 and 3.13.0; `todo.py` only imports `json` and `pathlib` | Pass |
+
+Python 3.10 and 3.11 were not installed on the test computer, so the app was
+not run on them. The code uses no feature newer than Python 3.9.
