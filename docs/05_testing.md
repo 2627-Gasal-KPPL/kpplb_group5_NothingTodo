@@ -100,5 +100,99 @@ The corrupted file warning is:
 |----|-----|-------|----------------|----------|--------|--------|
 | T38 | N1 | New clone of the repository, no `pip install`, then `python src/todo.py`, `add Buy milk`, `list`, `exit` | Runs with only the standard library | The app starts and every command works | Works on Python 3.12.10 and 3.13.0; `todo.py` only imports `json` and `pathlib` | Pass |
 
-Python 3.10 and 3.11 were not installed on the test computer, so the app was
-not run on them. The code uses no feature newer than Python 3.9.
+Python 3.10 and 3.11 were not installed on the Run 1 computer, so Run 1 did not
+use them. Run 2 used Python 3.11.1 and 3.14.7 on Windows 11; 3.10 was still not
+installed. The code uses no feature newer than Python 3.9.
+
+### Add a Task (R1), tested by Garda
+
+These tests start with an empty `src/tasks.json` (no tasks yet).
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T39 | R1 | `add Buy milk` | Add first task to empty list | `Task 1 added: Buy milk` | `Task 1 added: Buy milk` | Pass |
+| T40 | R1 | `add Finish homework` | Add second task (number increments) | `Task 2 added: Finish homework` | `Task 2 added: Finish homework` | Pass |
+| T41 | R1 | `add   Read book   ` | Leading and trailing spaces are trimmed | `Task 3 added: Read book` | `Task 3 added: Read book` | Pass |
+| T42 | R1, N2 | `add` | Missing description | `Description cannot be empty` | `Description cannot be empty` | Pass |
+| T43 | R1, N2 | `add    ` | Description with only spaces | `Description cannot be empty` | `Description cannot be empty` | Pass |
+| T44 | R1 | `list` | Valid tasks were added and wrong inputs were ignored | `1. Buy milk`, `2. Finish homework`, `3. Read book` | `1. Buy milk`, `2. Finish homework`, `3. Read book` | Pass |
+
+### Show the List of Tasks (R2), tested by Garda
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T45 | R2 | `list` (with 0 tasks) | Empty task list message | `No tasks yet` | `No tasks yet` | Pass |
+| T46 | R2 | `list` (with 3 tasks) | Shows all tasks numbered from 1 | `1. Buy milk`, `2. Finish homework`, `3. Read book` | `1. Buy milk`, `2. Finish homework`, `3. Read book` | Pass |
+| T47 | R2 | `list extra text` | Extra text after `list` is ignored | `1. Buy milk`, `2. Finish homework`, `3. Read book` | `1. Buy milk`, `2. Finish homework`, `3. Read book` | Pass |
+
+### Main Loop and General Commands (N2), tested by Garda
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T48 | N2 | `ADD Call mom` and `LIST` | Commands are not case-sensitive | `Task 1 added: Call mom`, then `1. Call mom` | `Task 1 added: Call mom`, then `1. Call mom` | Pass |
+| T49 | N2 | (Press Enter / spaces only) | Blank line shows prompt again with no message | Prompt `> ` shown again, no error | Prompt `> ` shown again, no error | Pass |
+| T50 | N2 | `hello` | Unknown command | `Unknown command. Commands: add, list, edit, delete, exit` | `Unknown command. Commands: add, list, edit, delete, exit` | Pass |
+| T51 | N2 | `exit` | Normal exit command | `Bye!` and app closes cleanly | `Bye!` and app closes cleanly | Pass |
+| T52 | N2 | `Ctrl+C` | Keyboard interrupt closes cleanly without crash | `Bye!` and app closes without traceback | `Bye!` and app closes without traceback | Pass |
+
+## Test Cases (Run 2)
+
+Run 2 adds the cases for behaviour in `04_design.md` that Run 1 did not check:
+replacing an older backup, a task that is not an object, the shape of the saved
+file, a different starting folder, and `exit` with extra text. Run 2 was done by
+Garda on 2026-12-13, with the same `src/todo.py` as Run 1 (identical to commit
+`dfb63f6`), on Windows 11, using Python 3.11.1 and 3.14.7, run as
+`python src/todo.py`.
+
+All 52 Run 1 cases were run again in both Python versions and printed the same
+output as in Run 1, so they are not repeated here.
+
+### Backup and File Structure (R5, N2)
+
+These tests do not use the three starting tasks. "Before" says what the files
+hold when the app starts.
+
+| ID | Req | Before | Input | What it checks | Expected | Actual | Result |
+|----|-----|--------|-------|----------------|----------|--------|--------|
+| T53 | R5, N2 | `tasks.json` holds `{bad`, `tasks.json.bak` holds `old backup` | Start the app, `list` | An older backup is replaced | Corrupted file warning, then `No tasks yet`; `tasks.json.bak` holds `{bad` | Corrupted file warning, then `No tasks yet`; `tasks.json.bak` holds `{bad` | Pass |
+| T54 | R5, N2 | `[5]` | Start the app, `list` | A task is not an object | Corrupted file warning, then `No tasks yet` | Corrupted file warning, then `No tasks yet` | Pass |
+
+### Saved File Format (R5)
+
+T55 checks the file itself, not only the `list` output. It starts with no
+`tasks.json`.
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T55 | R5 | `add Buy milk`, `add Belajar KPPL ✓ café`, `exit` | The saved file matches the design | `tasks.json` is a JSON array of two objects with only `description`, written with `indent=2` and UTF-8, so `café` is not escaped | `tasks.json` is a JSON array of two objects with only `description`, written with `indent=2` and UTF-8, so `café` is not escaped | Pass |
+
+After T55, `src/tasks.json` holds:
+
+```json
+[
+  {
+    "description": "Buy milk"
+  },
+  {
+    "description": "Belajar KPPL ✓ café"
+  }
+]
+```
+
+### Starting Folder (R5)
+
+| ID | Req | Before | Input | What it checks | Expected | Actual | Result |
+|----|-----|--------|-------|----------------|----------|--------|--------|
+| T56 | R5 | `src/tasks.json` holds the three starting tasks | Start the app from the folder above the repository and from the home folder (`python repo/src/todo.py`), then `list` | The file next to `todo.py` is used, not one in the starting folder | `1. Buy milk`, `2. Finish homework`, `3. Read book` | `1. Buy milk`, `2. Finish homework`, `3. Read book` | Pass |
+
+### Exit with Extra Text (N2)
+
+| ID | Req | Input | What it checks | Expected | Actual | Result |
+|----|-----|-------|----------------|----------|--------|--------|
+| T57 | N2 | `exit please` | `exit` ignores extra text | `Bye!` and app closes cleanly | `Bye!` and app closes cleanly | Pass |
+
+## Summary
+
+57 test cases (`T1`–`T57`) covering all requirements (`R1`–`R5`, `N1`, `N2`).
+Run 1: all 52 pass. Run 2: all 57 pass on Python 3.11.1 and 3.14.7.
+
